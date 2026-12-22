@@ -10,7 +10,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Furnici lacome</title>
-<meta name="claude:search" content="Furnici lacome is a casual color-sorting puzzle game for phones. You tap colored jars to send ants out of a nest; each ant climbs up and eats only the lowest pixel of its own color in each column of a pixel-art food picture. Five slots limit how many jars can work at once, so the order matters. Warm sandy look with cartoon ants, similar to pixel-eating and color-queue puzzle games. 30 pictures that grow more complex, a timer and points for finishing fast. Plays in Romanian, English or German.">
+<meta name="claude:search" content="Furnici lacome is a casual color-sorting puzzle game for phones. You tap colored jars to send ants out of a nest; the ants walk along the edge of the board and eat the first pixel of their own color they reach in each row or column of a pixel-art food picture. Four slots limit how many jars can work at once, so the order matters. Warm sandy look with cartoon ants, similar to pixel-eating and color-queue puzzle games. 30 pictures that grow more complex, a timer and points for finishing fast. Plays in Romanian, English or German.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
@@ -102,32 +102,32 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
 /* ---------- limbi ---------- */
 const TX={
  ro:{title:'Furnici lacome',lvl:'Nivelul ',  help:['Atinge un borcan din față ca să-l urci într-un loc liber.',
-   'Furnicile urcă din mușuroi, de jos în sus: pot mânca doar cel mai de jos pixel din fiecare coloană (cel cu punct alb), dacă e de culoarea lor.',
+   'Furnicile merg pe marginea tablei și intră din lateral, de jos sau de sus: pe fiecare rând și coloană pot mânca doar primul pixel la care ajung (cel cu punct alb), dacă e de culoarea lor.',
    'Numărul arată câți pixeli mai are de mâncat borcanul. Când ajunge la 0, locul se eliberează.',
-   'Ai doar 5 locuri. Nu le umple cu culori care încă nu au ce mânca!',
+   'Ai doar 4 locuri. Nu le umple cu culori care încă nu au ce mânca!',
    'Cronometrul pornește la primul borcan. Cu cât termini mai repede, cu atât iei mai multe puncte. Atinge titlul ca să revezi regulile.'],
   go:'Hai să mâncăm!',win:'Bravo!',winTxt:n=>`Furnicile au mâncat tot: ${n.toLowerCase()}.`,next:'Nivelul următor',
   lose:'Blocat!',loseTxt:'Toate locurile sunt pline și furnicile nu mai au ce mânca.',extra:'Încă un loc (o dată pe nivel)',retry:'Încearcă din nou',
   snd:'Sunet',spd:'Viteză dublă',rst:'Reia nivelul',tm:'Timp',pts:'Puncte',p:'p',rec:'Record nou!',best:'Recordul tău: ',total:'Total puncte: ',ver:'Versiunea '},
  en:{title:'Hungry Ants',lvl:'Level ',  help:['Tap a jar at the front to move it into a free slot.',
-   'Ants climb up from the nest: they can only eat the lowest pixel in each column (the one with a white dot), if it is their color.',
+   'Ants walk along the edge of the board and come in from the sides, the bottom or the top: in each row and column they can only eat the first pixel they reach (the one with a white dot), if it is their color.',
    'The number shows how many pixels the jar still has to eat. When it reaches 0, the slot frees up.',
-   "You only have 5 slots. Don't fill them with colors that have nothing to eat yet!",
+   "You only have 4 slots. Don't fill them with colors that have nothing to eat yet!",
    'The timer starts with your first jar. The faster you finish, the more points you get. Tap the title to see the rules again.'],
   go:"Let's eat!",win:'Well done!',winTxt:n=>`The ants ate the whole ${n.toLowerCase()}.`,next:'Next level',
   lose:'Stuck!',loseTxt:'All slots are full and the ants have nothing left to eat.',extra:'One more slot (once per level)',retry:'Try again',
   snd:'Sound',spd:'Double speed',rst:'Restart level',tm:'Time',pts:'Points',p:'pts',rec:'New record!',best:'Your best: ',total:'Total points: ',ver:'Version '},
  de:{title:'Gierige Ameisen',lvl:'Level ',  help:['Tippe auf ein Glas in der vordersten Reihe, um es auf einen freien Platz zu stellen.',
-   'Die Ameisen klettern vom Nest nach oben: Sie können nur das unterste Pixel jeder Spalte fressen (das mit dem weißen Punkt), wenn es ihre Farbe hat.',
+   'Die Ameisen laufen am Rand des Bretts entlang und kommen von der Seite, von unten oder von oben: In jeder Reihe und Spalte können sie nur das erste Pixel fressen, das sie erreichen (das mit dem weißen Punkt), wenn es ihre Farbe hat.',
    'Die Zahl zeigt, wie viele Pixel das Glas noch fressen muss. Bei 0 wird der Platz frei.',
-   'Du hast nur 5 Plätze. Fülle sie nicht mit Farben, die noch nichts zu fressen haben!',
+   'Du hast nur 4 Plätze. Fülle sie nicht mit Farben, die noch nichts zu fressen haben!',
    'Die Zeit läuft ab dem ersten Glas. Je schneller du fertig bist, desto mehr Punkte bekommst du. Tippe auf den Titel, um die Regeln erneut zu sehen.'],
   go:"Los geht's!",win:'Super!',winTxt:n=>`Die Ameisen haben alles gefressen: ${n}.`,next:'Nächstes Level',
   lose:'Festgefahren!',loseTxt:'Alle Plätze sind voll und die Ameisen haben nichts mehr zu fressen.',extra:'Ein Platz mehr (einmal pro Level)',retry:'Nochmal versuchen',
   snd:'Ton',spd:'Doppelte Geschwindigkeit',rst:'Level neu starten',tm:'Zeit',pts:'Punkte',p:'Pkt',rec:'Neuer Rekord!',best:'Dein Rekord: ',total:'Punkte gesamt: ',ver:'Version '}
 };
 const LANGS=['ro','en','de'];
-const VERSION='1.1';
+const VERSION='1.2';
 const nav=(navigator.language||'').toLowerCase().slice(0,2);
 let lang=store.get('furnici.lang')||(LANGS.includes(nav)?nav:'en');
 if(!TX[lang])lang='en';
@@ -398,11 +398,14 @@ const D=[
 ];
 
 /* ---------- nivel ---------- */
-// furnicile urcă de jos: într-o coloană se poate mânca doar cel mai de jos pixel rămas
-function bottoms(g,N){const b=new Int32Array(N).fill(-1);for(let x=0;x<N;x++)for(let i=N*N-N+x;i>=0;i-=N)if(g[i]){b[x]=i;break}return b}
-function up(g,N,i){i-=N;while(i>=0&&!g[i])i-=N;return i}
-// ordinea fixă în care mănâncă furnicile: întâi cel mai de jos pixel, apoi dinspre mijloc
-const prio=(i,N)=>Math.floor(i/N)*1000-Math.abs(2*(i%N)-(N-1));
+// furnicile merg pe marginea tablei și intră din lateral: pe fiecare rând și coloană
+// se poate mânca primul pixel văzut din stânga, din dreapta, de jos sau de sus
+function edges(g,N){const out=new Set();
+  for(let x=0;x<N;x++){for(let i=N*N-N+x;i>=0;i-=N)if(g[i]){out.add(i);break}for(let i=x;i<N*N;i+=N)if(g[i]){out.add(i);break}}
+  for(let y=0;y<N;y++){const r=y*N;for(let x=0;x<N;x++)if(g[r+x]){out.add(r+x);break}for(let x=N-1;x>=0;x--)if(g[r+x]){out.add(r+x);break}}
+  return out}
+// ordinea fixă în care mănâncă furnicile: întâi ce e mai aproape de marginea tablei, apoi de jos, apoi dinspre mijloc
+const prio=(i,N)=>{const x=i%N,y=Math.floor(i/N);return -Math.min(x,N-1-x,y,N-1-y)*1e6+y*1000-Math.abs(2*x-(N-1))};
 function bestOf(list,N){let b=-1,bk=-1e9;for(const i of list){const k=prio(i,N);if(k>bk){bk=k;b=i}}return b}
 
 function buildLevel(L){
@@ -419,35 +422,48 @@ function buildLevel(L){
   let left=0;for(const c of s)if(c)left++;
   const total=left,avg=total/(14+k+round*4),minJ=Math.max(3,Math.round(avg*.6)),maxJ=Math.max(minJ+2,Math.round(avg*1.4));
   while(left>0){
-    const b=bottoms(s,N),cnt={};for(const i of b)if(i>=0)cnt[s[i]]=(cnt[s[i]]||0)+1;
+    const cnt={};for(const i of edges(s,N))cnt[s[i]]=(cnt[s[i]]||0)+1;
     const keys=Object.keys(cnt);let sum=0;for(const k of keys)sum+=cnt[k];
     let r=rnd()*sum,c=keys[0];for(const k of keys){r-=cnt[k];if(r<0){c=k;break}}
     let m=0;
-    for(let x=0;x<N;x++){let i=b[x];while(i>=0&&s[i]===c){s[i]=null;m++;i=up(s,N,i)}}
+    for(;;){const e=[...edges(s,N)].filter(i=>s[i]===c);if(!e.length)break;for(const i of e)s[i]=null;m+=e.length}
     left-=m;
     while(m>0){let k=Math.min(m,minJ+Math.floor(rnd()*(maxJ-minJ+1)));if(m-k>0&&m-k<minJ/2)k=m;seq.push({c,n:k});m-=k}
   }
   // amestecăm ordinea (mai tare la niveluri mari) și păstrăm doar aranjamente rezolvabile cu 4 locuri
-  let w=Math.min(24,3+k*1.2+round*6),cols=null;
-  for(let tries=0;tries<120&&!cols;tries++){
-    if(tries&&tries%12==0)w*=.75;
+  let w=k===0?4:Math.min(60,10+k*2.5+round*10),cols=null;
+  // dintre aranjamentele care se pot termina sigur, îl alegem pe cel la care un jucător grăbit se blochează cel mai des
+  const want=k<2?1:6;let found=0,bestFail=-1;
+  for(let tries=0;tries<160&&found<want;tries++){
+    if(tries&&tries%12==0&&!found)w*=.75;
     const order=seq.map((j,i)=>({j,k:i+rnd()*w})).sort((a,b)=>a.k-b.k).map(o=>o.j);
-    const cc=deal(order,rnd);if(solvable(grid,N,cc,4))cols=cc;
+    const cc=deal(order,rnd);if(!solvable(grid,N,cc,3))continue;
+    found++;let fail=0;if(want>1)for(let r=0;r<4;r++)if(!solvable(grid,N,cc,4,rnd))fail++;
+    if(fail>bestFail){bestFail=fail;cols=cc}
   }
-  if(!cols){globalThis.__fallback=(globalThis.__fallback||0)+1;for(let i=0;i<30&&!cols;i++){const cc=deal(seq,rnd);if(solvable(grid,N,cc,5))cols=cc}if(!cols)cols=deal(seq,rnd)}
-  return {L,N,di:L%D.length,grid,total,left:total,cols:cols.map(c=>c.map(j=>mkJar(j.c,j.n,j.n))),slots:Array(5).fill(null),extra:false,time:0,started:false};
+  if(!cols){globalThis.__fallback=(globalThis.__fallback||0)+1;for(let i=0;i<30&&!cols;i++){const cc=deal(seq,rnd);if(solvable(grid,N,cc,4))cols=cc}if(!cols)cols=deal(seq,rnd)}
+  return {L,N,di:L%D.length,grid,total,left:total,cols:cols.map(c=>c.map(j=>mkJar(j.c,j.n,j.n))),slots:Array(4).fill(null),extra:false,time:0,started:false};
 }
 function deal(order,rnd){const cols=[[],[],[],[]];
   for(const j of order){const mn=Math.min(...cols.map(c=>c.length));const opts=[0,1,2,3].filter(i=>cols[i].length<=mn+1);
     cols[opts[Math.floor(rnd()*opts.length)]].push(j)}
   return cols}
-function solvable(grid,N,cols,nSlots){
+// fără rnd: jucător răbdător; cu rnd: jucător grăbit, care umple imediat orice loc liber cu un borcan oarecare
+function solvable(grid,N,cols,nSlots,rnd){
   const g=grid.slice(),cs=cols.map(c=>c.map(j=>({c:j.c,left:j.n})));let slots=[],left=0;for(const c of g)if(c)left++;
-  const b=bottoms(g,N);
-  const find=c=>{let bx=-1,bk=-1e9;for(let x=0;x<N;x++){const i=b[x];if(i>=0&&g[i]===c){const k=prio(i,N);if(k>bk){bk=k;bx=x}}}return bx};
+  const E=new Int32Array(4*N).fill(-1);
+  const scan=(i,st,n)=>{for(;n>0;n--,i+=st)if(g[i])return i;return -1};
+  for(let q=0;q<N;q++){E[q]=scan(N*N-N+q,-N,N);E[N+q]=scan(q,N,N);E[2*N+q]=scan(q*N,1,N);E[3*N+q]=scan(q*N+N-1,-1,N)}
+  const find=c=>{let bi=-1,bk=-1e9;for(let e=0;e<4*N;e++){const i=E[e];if(i>=0&&g[i]===c){const k=prio(i,N);if(k>bk){bk=k;bi=i}}}return bi};
+  const eatAt=i=>{g[i]=null;const x=i%N,y=Math.floor(i/N);
+    if(E[x]===i)E[x]=i-N>=0?scan(i-N,-N,y):-1;
+    if(E[N+x]===i)E[N+x]=i+N<N*N?scan(i+N,N,N-1-y):-1;
+    if(E[2*N+y]===i)E[2*N+y]=x<N-1?scan(i+1,1,N-1-x):-1;
+    if(E[3*N+y]===i)E[3*N+y]=x>0?scan(i-1,-1,x):-1};
   while(left>0){
     let prog=false;
-    for(const j of slots)while(j.left>0){const x=find(j.c);if(x<0)break;const i=b[x];g[i]=null;b[x]=up(g,N,i);j.left--;left--;prog=true}
+    if(rnd)while(slots.length<nSlots){const ne=cs.filter(c=>c.length);if(!ne.length)break;slots.push(ne[Math.floor(rnd()*ne.length)].shift())}
+    for(const j of slots)while(j.left>0){const i=find(j.c);if(i<0)break;eatAt(i);j.left--;left--;prog=true}
     slots=slots.filter(j=>j.left>0);
     if(prog)continue;
     if(slots.length>=nSlots)return false;
@@ -467,9 +483,9 @@ const totalScore=()=>Object.values(best).reduce((a,b)=>a+(b|0),0);
 const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 const parTime=()=>Math.round(20+S.total*.15);
 function showScore(){$('sc').textContent=totalScore()+' '+TX[lang].p}
-let S,res,ants=[],fx=[],over=false,fast=false,sound=store.get('furnici.sound')!=='0',endT=0,stuckT=0,G={},pebbles=[],shownPct=-1;
+let S,res,side,ants=[],fx=[],over=false,fast=false,sound=store.get('furnici.sound')!=='0',endT=0,stuckT=0,G={},pebbles=[],shownPct=-1;
 
-function setLevel(s){S=s;shownSec=-1;$('tm').textContent=fmt(S.time||0);$('tm').classList.remove('late');res=new Uint8Array(S.N*S.N);ants=[];fx=[];over=false;endT=0;stuckT=0;
+function setLevel(s){S=s;shownSec=-1;$('tm').textContent=fmt(S.time||0);$('tm').classList.remove('late');res=new Uint8Array(S.N*S.N);side=new Int8Array(S.N*S.N);ants=[];fx=[];over=false;endT=0;stuckT=0;
   applyLang();shownPct=-1;layout()}
 
 function snap(){return {v:1,L:S.L,grid:S.grid,extra:S.extra,time:S.time,started:S.started,cols:S.cols.map(c=>c.map(j=>[j.c,j.n,j.left])),slots:S.slots.map(j=>j&&[j.c,j.n,j.left]),fast}}
@@ -488,7 +504,7 @@ function restore(d){
 function layout(){
   const r=cv.getBoundingClientRect(),dpr=Math.min(3,window.devicePixelRatio||1);
   const W=r.width,H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
-  const pad=12,nS=S?S.slots.length:5;
+  const pad=12,nS=S?S.slots.length:4;
   let t=Math.min(66,(W-2*pad)/5.4),B,st;
   for(;;){
     st=Math.min(t,(W-2*pad-(nS-1)*8)/nS);
@@ -506,7 +522,7 @@ function layout(){
 const slotPos=i=>({x:G.W/2+(i-(S.slots.length-1)/2)*(G.st+8),y:G.sy});
 const colPos=(c,r)=>({x:G.W/2+(c-1.5)*G.gx,y:G.gyTop+r*G.gy});
 const cellPos=i=>({x:G.bx+(i%S.N+.5)*G.cs,y:G.by+(Math.floor(i/S.N)+.5)*G.cs});
-function wp(p){if(p[0]==='nest')return {x:G.nx+p[1],y:G.ny};return cellPos(p[1])}
+function wp(p){if(p[0]==='nest')return {x:G.nx+p[1],y:G.ny};if(p[0]==='b')return {x:G.bx+p[1]*G.B,y:G.by+p[2]*G.B};return cellPos(p[1])}
 
 /* ---------- sunet ---------- */
 let AC=null,lastPop=0;
@@ -523,9 +539,23 @@ function setSoundIcon(){
 }
 
 /* ---------- logică ---------- */
-function targets(c,one){const g=S.grid,N=S.N,out=[];
-  for(let x=0;x<N;x++)for(let i=N*N-N+x;i>=0;i-=N){if(!g[i]||res[i])continue;if(g[i]===c){if(one)return [i];out.push(i)}break}
+// pixelii rezervați vor dispărea oricum, deci furnicile trec de ei; side = partea din care se intră
+function targets(c,one){const g=S.grid,N=S.N,seen=new Uint8Array(N*N),out=[];
+  const ok=i=>g[i]&&!res[i];
+  const chk=(i,sd)=>{if(seen[i])return false;seen[i]=1;if(g[i]===c){side[i]=sd;out.push(i);return one}return false};
+  for(let x=0;x<N;x++)for(let i=N*N-N+x;i>=0;i-=N)if(ok(i)){if(chk(i,0))return out;break}
+  for(let y=0;y<N;y++){const r=y*N;
+    for(let x=0;x<N;x++)if(ok(r+x)){if(chk(r+x,1))return out;break}
+    for(let x=N-1;x>=0;x--)if(ok(r+x)){if(chk(r+x,2))return out;break}}
+  for(let x=0;x<N;x++)for(let i=x;i<N*N;i+=N)if(ok(i)){if(chk(i,3))return out;break}
   return out}
+// drumul pe marginea tablei: mușuroi -> colț -> de-a lungul marginii -> în dreptul pixelului -> pixel
+function route(t){const N=S.N,cu=(t%N+.5)/N,cv=(Math.floor(t/N)+.5)/N,m=.035,sd=side[t],P=[['nest',(Math.random()-.5)*G.t*.4]];
+  if(sd===0)P.push(['b',cu,1+m]);
+  else if(sd===1)P.push(['b',-m,1+m],['b',-m,cv]);
+  else if(sd===2)P.push(['b',1+m,1+m],['b',1+m,cv]);
+  else{const e=cu<.5?-m:1+m;P.push(['b',e,1+m],['b',e,-m],['b',cu,-m])}
+  P.push(['cell',t]);return P}
 
 function tapCol(c){
   if(over)return;const col=S.cols[c];if(!col||!col.length)return;
@@ -538,9 +568,9 @@ function tapCol(c){
   buzz(12);tone(520,.07,.07);
 }
 
-const MAXF=14;
+const MAXF=18;
 function update(rdt){
-  const dt=rdt*(fast?2:1),spd=G.B*.85;
+  const dt=rdt*(fast?2:1),spd=G.B*1.1;
   for(const col of S.cols)for(const j of col){j.yo*=Math.pow(.0005,rdt);if(j.yo<.3)j.yo=0;if(j.shake>0)j.shake-=rdt}
   for(let i=0;i<S.slots.length;i++){const j=S.slots[i];if(!j)continue;
     if(j.mt<1)j.mt=Math.min(1,j.mt+rdt*4.5);
@@ -553,7 +583,7 @@ function update(rdt){
       if(tg.length){const t=bestOf(tg,S.N);res[t]=1;j.fly++;j.sp=.065;
         const p=slotPos(i);
         ants.push({x:p.x+(Math.random()-.5)*G.st*.3,y:p.y-G.st*.35,ang:-Math.PI/2,walk:Math.random()*9,ph:Math.random()*6,
-          c:j.c,jar:j,cell:t,path:[['nest',(Math.random()-.5)*G.t*.4],['cell',t]],k:0,eat:0,carry:null,back:false});
+          c:j.c,jar:j,cell:t,path:route(t),k:0,eat:0,carry:null,back:false});
       }else j.sp=.15;
     }
   }
@@ -578,7 +608,7 @@ function eat(a){
   const p=cellPos(a.cell);
   S.grid[a.cell]=null;res[a.cell]=0;S.left--;a.jar.left--;a.jar.fly--;
   fx.push({x:p.x,y:p.y,c:a.c,t:0});
-  a.carry=a.c;a.back=true;a.path=[['nest',(Math.random()-.5)*G.t*.4]];a.k=0;
+  a.carry=a.c;a.back=true;a.path=a.path.slice(1,-1).reverse().concat([a.path[0]]);a.k=0;
   const now=performance.now();if(now-lastPop>45){lastPop=now;tone(700+Math.random()*300,.04,.025,'triangle')}
 }
 function win(){over=true;const nx=S.L+1;store.set('furnici.level',String(nx));
@@ -641,7 +671,7 @@ function draw(){
     ctx.fillStyle=PAL[c];ctx.fillRect(x,y,cs+.5,cs+.5);
     ctx.fillStyle=LT[c];ctx.fillRect(x,y,cs,e);ctx.fillStyle=DK[c];ctx.fillRect(x,y+cs-e,cs,e)}
   ctx.fillStyle='rgba(255,255,255,.75)';
-  for(const i of bottoms(g,N)){if(i<0)continue;const p=cellPos(i);ctx.beginPath();ctx.arc(p.x,p.y,Math.max(1.2,cs*.13),0,7);ctx.fill()}
+  for(const i of edges(g,N)){const p=cellPos(i);ctx.beginPath();ctx.arc(p.x,p.y,Math.max(1.2,cs*.13),0,7);ctx.fill()}
   for(const f of fx){const s=cs*(1-f.t);ctx.globalAlpha=1-f.t;ctx.fillStyle=PAL[f.c];ctx.fillRect(f.x-s/2,f.y-s/2,s,s);
     for(let k=0;k<3;k++){const an=k*2.1+f.x,d=cs*f.t*1.2;ctx.fillRect(f.x+Math.cos(an)*d-1.5,f.y+Math.sin(an)*d-1.5,3,3)}}
   ctx.globalAlpha=1;

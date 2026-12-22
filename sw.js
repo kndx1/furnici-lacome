@@ -1,6 +1,6 @@
 // Păstrează jocul pe telefon ca să meargă și fără internet.
 // Arată imediat ce e salvat, apoi aduce în fundal versiunea nouă (dacă există).
-const CACHE = 'furnici-v1.1';
+const CACHE = 'furnici-v1.2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
 
 self.addEventListener('install', e => {
