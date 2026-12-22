@@ -10,7 +10,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Furnici lacome</title>
-<meta name="claude:search" content="Furnici lacome is a casual color-sorting puzzle game for phones. You tap colored jars to send ants out of a nest; each ant climbs up and eats only the lowest pixel of its own color in each column of a pixel-art food picture. Five slots limit how many jars can work at once, so the order matters. Warm sandy look with cartoon ants, similar to pixel-eating and color-queue puzzle games. Plays in Romanian, English or German.">
+<meta name="claude:search" content="Furnici lacome is a casual color-sorting puzzle game for phones. You tap colored jars to send ants out of a nest; each ant climbs up and eats only the lowest pixel of its own color in each column of a pixel-art food picture. Five slots limit how many jars can work at once, so the order matters. Warm sandy look with cartoon ants, similar to pixel-eating and color-queue puzzle games. 30 pictures that grow more complex, a timer and points for finishing fast. Plays in Romanian, English or German.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
@@ -25,6 +25,15 @@ header{display:flex;align-items:center;gap:8px;padding:10px 12px 4px}
 .info{flex:1}
 h1{font-size:22px;margin:0;line-height:1.05;font-weight:700}
 #sub{font-size:14px;opacity:.75}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+#tm{font-weight:700;font-size:19px;font-variant-numeric:tabular-nums}
+#tm.late{color:var(--acc)}
+#sc{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.info{cursor:pointer}
+.stats{display:flex;justify-content:center;gap:18px;margin:0 0 6px;font-size:17px}
+.stats b{display:block;font-size:26px;line-height:1.1}
+#rec{color:var(--acc);font-weight:700;min-height:1.4em;margin:0}
+.ver{font-size:13px;opacity:.6;margin:12px 0 0}
 #bar{height:7px;background:var(--line);border-radius:4px;margin-top:6px;overflow:hidden}
 #fill{height:100%;width:0;background:var(--acc);border-radius:4px;transition:width .2s}
 header button{width:44px;height:44px;border:0;border-radius:14px;background:var(--panel);color:var(--ink);font:700 16px Fredoka,sans-serif;display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 0 var(--line)}
@@ -48,9 +57,9 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 <body>
 <div id="app">
   <header>
-    <div class="info">
-      <h1 id="lvl">Nivelul 1</h1>
-      <div id="sub">Măr</div>
+    <div class="info" id="info">
+      <div class="row"><h1 id="lvl">Nivelul 1</h1><span id="tm">0:00</span></div>
+      <div class="row"><span id="sub">Măr</span><span id="sc">0</span></div>
       <div id="bar"><div id="fill"></div></div>
     </div>
     <button id="lng" aria-label="Limba / Language / Sprache">RO</button>
@@ -65,11 +74,15 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
   <h2 id="hT">Furnici lacome</h2>
   <ol id="hList"></ol>
   <button class="big" id="go">Hai să mâncăm!</button>
+  <p class="ver" id="ver"></p>
 </div></div>
 
 <div class="ov" id="win"><div class="card">
   <h2 id="wT">Bravo!</h2>
   <p id="winTxt">Furnicile au mâncat tot.</p>
+  <div class="stats"><div><span id="wTmL">Timp</span><b id="wTm">0:00</b></div><div><span id="wPtL">Puncte</span><b id="wPt">0</b></div></div>
+  <p id="rec"></p>
+  <p id="wTot"></p>
   <button class="big" id="next">Nivelul următor</button>
 </div></div>
 
@@ -88,32 +101,33 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
 
 /* ---------- limbi ---------- */
 const TX={
- ro:{title:'Furnici lacome',lvl:'Nivelul ',names:['Măr','Pepene','Gogoașă','Brioșă','Înghețată','Pizza','Ciupercă'],
-  help:['Atinge un borcan din față ca să-l urci într-un loc liber.',
+ ro:{title:'Furnici lacome',lvl:'Nivelul ',  help:['Atinge un borcan din față ca să-l urci într-un loc liber.',
    'Furnicile urcă din mușuroi, de jos în sus: pot mânca doar cel mai de jos pixel din fiecare coloană (cel cu punct alb), dacă e de culoarea lor.',
    'Numărul arată câți pixeli mai are de mâncat borcanul. Când ajunge la 0, locul se eliberează.',
-   'Ai doar 5 locuri. Nu le umple cu culori care încă nu au ce mânca!'],
+   'Ai doar 5 locuri. Nu le umple cu culori care încă nu au ce mânca!',
+   'Cronometrul pornește la primul borcan. Cu cât termini mai repede, cu atât iei mai multe puncte. Atinge titlul ca să revezi regulile.'],
   go:'Hai să mâncăm!',win:'Bravo!',winTxt:n=>`Furnicile au mâncat tot: ${n.toLowerCase()}.`,next:'Nivelul următor',
   lose:'Blocat!',loseTxt:'Toate locurile sunt pline și furnicile nu mai au ce mânca.',extra:'Încă un loc (o dată pe nivel)',retry:'Încearcă din nou',
-  snd:'Sunet',spd:'Viteză dublă',rst:'Reia nivelul'},
- en:{title:'Hungry Ants',lvl:'Level ',names:['Apple','Watermelon','Donut','Cupcake','Ice cream','Pizza','Mushroom'],
-  help:['Tap a jar at the front to move it into a free slot.',
+  snd:'Sunet',spd:'Viteză dublă',rst:'Reia nivelul',tm:'Timp',pts:'Puncte',p:'p',rec:'Record nou!',best:'Recordul tău: ',total:'Total puncte: ',ver:'Versiunea '},
+ en:{title:'Hungry Ants',lvl:'Level ',  help:['Tap a jar at the front to move it into a free slot.',
    'Ants climb up from the nest: they can only eat the lowest pixel in each column (the one with a white dot), if it is their color.',
    'The number shows how many pixels the jar still has to eat. When it reaches 0, the slot frees up.',
-   "You only have 5 slots. Don't fill them with colors that have nothing to eat yet!"],
+   "You only have 5 slots. Don't fill them with colors that have nothing to eat yet!",
+   'The timer starts with your first jar. The faster you finish, the more points you get. Tap the title to see the rules again.'],
   go:"Let's eat!",win:'Well done!',winTxt:n=>`The ants ate the whole ${n.toLowerCase()}.`,next:'Next level',
   lose:'Stuck!',loseTxt:'All slots are full and the ants have nothing left to eat.',extra:'One more slot (once per level)',retry:'Try again',
-  snd:'Sound',spd:'Double speed',rst:'Restart level'},
- de:{title:'Gierige Ameisen',lvl:'Level ',names:['Apfel','Wassermelone','Donut','Cupcake','Eis','Pizza','Pilz'],
-  help:['Tippe auf ein Glas in der vordersten Reihe, um es auf einen freien Platz zu stellen.',
+  snd:'Sound',spd:'Double speed',rst:'Restart level',tm:'Time',pts:'Points',p:'pts',rec:'New record!',best:'Your best: ',total:'Total points: ',ver:'Version '},
+ de:{title:'Gierige Ameisen',lvl:'Level ',  help:['Tippe auf ein Glas in der vordersten Reihe, um es auf einen freien Platz zu stellen.',
    'Die Ameisen klettern vom Nest nach oben: Sie können nur das unterste Pixel jeder Spalte fressen (das mit dem weißen Punkt), wenn es ihre Farbe hat.',
    'Die Zahl zeigt, wie viele Pixel das Glas noch fressen muss. Bei 0 wird der Platz frei.',
-   'Du hast nur 5 Plätze. Fülle sie nicht mit Farben, die noch nichts zu fressen haben!'],
+   'Du hast nur 5 Plätze. Fülle sie nicht mit Farben, die noch nichts zu fressen haben!',
+   'Die Zeit läuft ab dem ersten Glas. Je schneller du fertig bist, desto mehr Punkte bekommst du. Tippe auf den Titel, um die Regeln erneut zu sehen.'],
   go:"Los geht's!",win:'Super!',winTxt:n=>`Die Ameisen haben alles gefressen: ${n}.`,next:'Nächstes Level',
   lose:'Festgefahren!',loseTxt:'Alle Plätze sind voll und die Ameisen haben nichts mehr zu fressen.',extra:'Ein Platz mehr (einmal pro Level)',retry:'Nochmal versuchen',
-  snd:'Ton',spd:'Doppelte Geschwindigkeit',rst:'Level neu starten'}
+  snd:'Ton',spd:'Doppelte Geschwindigkeit',rst:'Level neu starten',tm:'Zeit',pts:'Punkte',p:'Pkt',rec:'Neuer Rekord!',best:'Dein Rekord: ',total:'Punkte gesamt: ',ver:'Version '}
 };
 const LANGS=['ro','en','de'];
+const VERSION='1.1';
 const nav=(navigator.language||'').toLowerCase().slice(0,2);
 let lang=store.get('furnici.lang')||(LANGS.includes(nav)?nav:'en');
 if(!TX[lang])lang='en';
@@ -123,44 +137,141 @@ function applyLang(){
   $('hT').textContent=t.title;
   $('hList').replaceChildren(...t.help.map(h=>{const li=document.createElement('li');li.textContent=h;return li}));
   $('go').textContent=t.go;$('wT').textContent=t.win;$('next').textContent=t.next;
+  $('ver').textContent=t.ver+VERSION;$('wTmL').textContent=t.tm;$('wPtL').textContent=t.pts;shownSec=-1;showScore();
   $('lT').textContent=t.lose;$('lP').textContent=t.loseTxt;$('extra').textContent=t.extra;$('retry').textContent=t.retry;
   $('snd').setAttribute('aria-label',t.snd);$('spd').setAttribute('aria-label',t.spd);$('rst').setAttribute('aria-label',t.rst);
-  if(S){$('lvl').textContent=t.lvl+(S.L+1);$('sub').textContent=t.names[S.di];$('winTxt').textContent=t.winTxt(t.names[S.di])}
+  if(S){const nm=D[S.di].n[LANGS.indexOf(lang)];$('lvl').textContent=t.lvl+(S.L+1);$('sub').textContent=nm;$('winTxt').textContent=t.winTxt(nm)}
 }
 
 /* ---------- culori ---------- */
-const PAL={R:'#e63946',DR:'#a11d26',W:'#fff1d6',BR:'#7a4a2b',G:'#37a352',DG:'#1c6a3b',LG:'#a6d96a',P:'#ff7fb4',Y:'#ffd23f',B:'#3a78f2',TAN:'#dba363',K:'#2f2a35',MINT:'#74dfbd',LB:'#8fd0f2',PU:'#6a4bc4'};
+const PAL={R:'#e63946',DR:'#a11d26',W:'#fff1d6',BR:'#7a4a2b',G:'#37a352',DG:'#1c6a3b',LG:'#a6d96a',P:'#ff7fb4',Y:'#ffd23f',B:'#3a78f2',TAN:'#dba363',K:'#2f2a35',MINT:'#74dfbd',LB:'#8fd0f2',PU:'#6a4bc4',
+ O:'#f4842d',DO:'#c4521a',GR:'#a5a9b0',DB:'#27418f',LY:'#fff08a',LP:'#c9a8f5',DP:'#4e2a84',DY:'#c98f00',DT:'#b0773a'};
 function mix(hex,f){const n=parseInt(hex.slice(1),16),t=f>0?255:0,a=Math.abs(f);const c=[n>>16,n>>8&255,n&255].map(v=>Math.round(v+(t-v)*a));return `rgb(${c[0]},${c[1]},${c[2]})`}
 const LT={},DK={};for(const k in PAL){LT[k]=mix(PAL[k],.4);DK[k]=mix(PAL[k],-.3)}
 
 function hash(x,y){let n=(Math.imul(x,374761393)+Math.imul(y,668265263))|0;n=Math.imul(n^(n>>>13),1274126177);return (n^(n>>>16))>>>0}
 function rng(seed){return()=>{seed=(seed+0x6D2B79F5)|0;let t=Math.imul(seed^(seed>>>15),1|seed);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
 
-/* ---------- imagini (desenate procedural) ---------- */
+/* ---------- imagini (desenate procedural, de la simplu la complex) ---------- */
+const ell=(u,v,cx,cy,rx,ry)=>((u-cx)/rx)**2+((v-cy)/ry)**2<1;
+const cir=(u,v,cx,cy,r)=>(u-cx)**2+(v-cy)**2<r*r;
+function seg(u,v,x1,y1,x2,y2){const dx=x2-x1,dy=y2-y1,t=Math.max(0,Math.min(1,((u-x1)*dx+(v-y1)*dy)/(dx*dx+dy*dy)));return Math.hypot(u-x1-t*dx,v-y1-t*dy)}
+function leaf(u,v,x1,y1,x2,y2,w){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),t=((u-x1)*dx+(v-y1)*dy)/(L*L),d=Math.abs((u-x1)*dy-(v-y1)*dx)/L;return t>0&&t<1&&d<w*Math.sin(Math.PI*t)}
+function inPoly(u,v,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,yi]=P[i],[xj,yj]=P[j];if((yi>v)!==(yj>v)&&u<(xj-xi)*(v-yi)/(yj-yi)+xi)c=!c}return c}
+const egg=(u,v,s)=>{const U=u/s,V=(v-.05)/s+.05;return cir(U,V,0,.25,.55)||cir(U,V,0,-.25,.38)||ell(U,V,0,0,.45,.5)};
+const strawBody=(u,v)=>ell(u,v,0,-.1,.62,.45)||(v>-.1&&v<.85&&Math.abs(u)<.62*Math.cos((v+.1)/.95*Math.PI/2));
 const SEEDS=[[-.45,.3],[-.15,.25],[.15,.25],[.45,.3],[-.3,.52],[0,.48],[.3,.52],[-.13,.66],[.14,.66]];
 const PEP=[[-.3,-.36],[.28,-.4],[0,-.08],[-.14,.28],[.06,.52]];
 const SPOTS=[[-.45,-.25,.14],[.1,-.5,.13],[.48,-.2,.13],[-.08,-.14,.09],[.26,-.02,.07]];
-const ell=(u,v,cx,cy,rx,ry)=>((u-cx)/rx)**2+((v-cy)/ry)**2<1;
+const CHIPS=[[-.35,-.3],[.2,-.42],[.42,.05],[-.08,.02],[-.42,.3],[.15,.42],[-.05,-.6]];
+const HOLES=[[-.45,.22,.11],[.1,.3,.13],[.5,.15,.08],[-.15,.1,.06]];
+const HOLES2=[[0,-.25,.12,.06],[.4,-.12,.08,.04],[-.4,-.35,.07,.035]];
+const BAN=[[-.1,-.85,1.25,.87,2.36],[.1,-1.05,1.25,.96,2.27],[0,-1.25,1.2,1.05,2.18]];
+const GRAPES=[[0,.6],[-.16,.32],[.16,.32],[-.31,.04],[0,.04],[.31,.04],[-.46,-.26],[-.15,-.26],[.15,-.26],[.46,-.26]];
+const GR2=[[.4,-.1],[.54,-.1],[.68,-.08],[.47,-.22],[.61,-.22],[.54,-.34]];
+const BLU=[[-.78,.52,.07],[.82,.56,.07],[.3,-.33,.06],[-.28,-.3,.06],[.65,.68,.06]];
+const SYR=[[-.42,-.05],[.12,.12],[.5,-.12]];
 const D=[
- {name:'Măr',ol:'K',f(u,v){
+ {n:['Măr','Apple','Apfel'],ol:'K',f(u,v){
    if(ell(u,v,-.24,.12,.56,.56)||ell(u,v,.24,.12,.56,.56)){
      if(ell(u,v,-.36,-.02,.1,.17))return 'W';
      if(v>.45||(u>.5&&v>.1))return 'DR';
-     return 'R';}
+     return 'R'}
    if(Math.abs(u-.02)<.06&&v>-.8&&v<-.3)return 'BR';
    const lu=u-.26;if(ell(lu,v+.62-lu*.5,0,0,.24,.1))return 'G';
    return null}},
- {name:'Pepene',ol:'BR',f(u,v){
+ {n:['Portocală','Orange','Orange'],ol:'BR',f(u,v,x,y){
+   if(leaf(u,v,.03,-.62,.45,-.84,.12))return 'G';
+   if(seg(u,v,0,-.5,.04,-.72)<.05)return 'BR';
+   if(cir(u,v,0,.08,.66)){
+     if(ell(u,v,-.28,-.18,.12,.08))return 'W';
+     if(!cir(u,v,-.09,-.02,.66))return 'DO';
+     return hash(x,y)%13==0?'Y':'O'}
+   return null}},
+ {n:['Cireșe','Cherries','Kirschen'],ol:'K',f(u,v){
+   for(const [cx,cy] of [[-.36,.34],[.3,.42]])if(cir(u,v,cx,cy,.31)){
+     if(ell(u,v,cx-.12,cy-.12,.06,.09))return 'W';
+     return cir(u,v,cx-.06,cy-.06,.31)?'R':'DR'}
+   if(leaf(u,v,.04,-.62,.52,-.74,.13))return 'G';
+   if(seg(u,v,-.32,.06,.04,-.62)<.045||seg(u,v,.28,.13,.04,-.62)<.045)return 'BR';
+   return null}},
+ {n:['Pară','Pear','Birne'],ol:'K',f(u,v){
+   if(seg(u,v,.02,-.5,.1,-.8)<.045)return 'BR';
+   if(leaf(u,v,.08,-.68,.47,-.6,.11))return 'G';
+   if(cir(u,v,0,.32,.5)||cir(u,v,0,-.2,.3)||ell(u,v,0,.05,.38,.45)){
+     if(ell(u,v,-.2,.15,.07,.16))return 'W';
+     if(ell(u,v,.22,.45,.13,.1))return 'O';
+     if(!(cir(u,v,-.07,.28,.5)||cir(u,v,-.05,-.22,.3)||ell(u,v,-.06,.03,.38,.45)))return 'DG';
+     return 'LG'}
+   return null}},
+ {n:['Morcov','Carrot','Karotte'],ol:'BR',f(u,v){
+   if(leaf(u,v,.4,-.4,.38,-.98,.1)||leaf(u,v,.4,-.4,.95,-.5,.1))return 'G';
+   if(leaf(u,v,.4,-.4,.8,-.88,.09))return 'LG';
+   const x1=.42,y1=-.42,dx=-1.04,dy=1.04,L2=dx*dx+dy*dy,t=((u-x1)*dx+(v-y1)*dy)/L2,d=((u-x1)*dy-(v-y1)*dx)/Math.sqrt(L2);
+   if(t>=0&&t<=1&&Math.abs(d)<.27*(1-t)+.03)return (Math.abs((t*7)%1-.5)<.08&&d>0)?'DO':'O';
+   return null}},
+ {n:['Pepene','Watermelon','Wassermelone'],ol:'BR',f(u,v){
    const dy=v+.45;if(dy<0)return null;const r=Math.hypot(u,dy);
    if(r>.95)return null;if(r>.87)return 'DG';if(r>.79)return 'LG';if(r>.73)return 'W';
    for(const [sx,sy] of SEEDS)if(ell(u,dy,sx,sy,.045,.075))return 'K';
    return 'R'}},
- {name:'Gogoașă',ol:'BR',f(u,v,x,y){
+ {n:['Avocado','Avocado','Avocado'],ol:'K',f(u,v){
+   if(!egg(u,v,1))return null;
+   if(!egg(u,v,.9))return 'DG';
+   if(cir(u,v,0,.25,.27))return ell(u,v,-.08,.16,.06,.08)?'TAN':'BR';
+   if(!egg(u,v,.78))return 'LG';
+   return 'LY'}},
+ {n:['Ciupercă','Mushroom','Pilz'],ol:'K',f(u,v){
+   if(v<.06&&ell(u,v,0,.06,.86,.78)){
+     for(const [sx,sy,sr] of SPOTS)if(Math.hypot(u-sx,v-sy)<sr)return 'W';
+     return ell(u,v,-.1,.02,.86,.78)?'R':'DR'}
+   if(v>=.06&&v<.17&&Math.abs(u)<.66)return 'TAN';
+   if(v>=.17&&v<.8&&Math.abs(u)<.24+(v-.17)*.12)return 'W';
+   if(v>=.8&&v<.92&&Math.abs(u)<.72)return 'G';
+   return null}},
+ {n:['Biscuit','Cookie','Keks'],ol:'K',f(u,v,x,y){
+   const r=Math.hypot(u,v),a=Math.atan2(v,u);
+   if(r>.74+.04*Math.sin(a*9))return null;
+   for(const [cx,cy] of CHIPS)if(Math.hypot(u-cx,v-cy)<.1+(hash(x,y)%3)*.015)return 'BR';
+   if(r>.6+.03*Math.sin(a*7))return 'DT';
+   return hash(x,y)%17==0?'W':'TAN'}},
+ {n:['Brânză','Cheese','Käse'],ol:'BR',f(u,v){
+   if(u>-.75&&u<.75&&v>=0&&v<.5){for(const [cx,cy,r] of HOLES)if(cir(u,v,cx,cy,r))return 'DY';return 'Y'}
+   if(inPoly(u,v,[[-.75,0],[.75,0],[.45,-.38],[-.35,-.58]])){for(const [cx,cy,rx,ry] of HOLES2)if(ell(u,v,cx,cy,rx,ry))return 'DY';return 'LY'}
+   return null}},
+ {n:['Gogoașă','Donut','Donut'],ol:'BR',f(u,v,x,y){
    const r=Math.hypot(u,v),a=Math.atan2(v,u);
    if(r<.28||r>.9)return null;
    if(r>.34&&r<.74+.07*Math.sin(a*7)){const h=hash(x,y)%19;if(h==0)return 'Y';if(h==1)return 'B';if(h==2)return 'W';return 'P'}
    return 'TAN'}},
- {name:'Brioșă',ol:'K',f(u,v,x,y){
+ {n:['Lămâie','Lemon','Zitrone'],ol:'BR',f(u,v,x,y){
+   const r=Math.hypot(u,v),a=Math.atan2(v,u)+Math.PI;
+   if(r>.82)return null;if(r>.78)return 'DY';if(r>.74)return 'Y';if(r>.68||r<.1)return 'W';
+   const sw=Math.PI*2/9,fr=(a/sw)%1;
+   if(Math.min(fr,1-fr)*sw*r<.04)return 'W';
+   return hash(x,y)%9==0?'Y':'LY'}},
+ {n:['Căpșună','Strawberry','Erdbeere'],ol:'K',f(u,v,x,y){
+   if(seg(u,v,0,-.55,.06,-.9)<.045)return 'G';
+   const LV=[[-.52,-.42],[-.3,-.74],[.3,-.74],[.52,-.42],[-.2,-.3],[.2,-.3]];
+   for(let i=0;i<LV.length;i++)if(leaf(u,v,0,-.52,LV[i][0],LV[i][1],.1))return i%2?'DG':'G';
+   if(strawBody(u,v)){
+     if(ell(u,v,-.3,-.05,.06,.12))return 'W';
+     if(hash(x,y)%7==0)return 'LY';
+     return strawBody(u+.1,v+.06)?'R':'DR'}
+   return null}},
+ {n:['Înghețată','Ice cream','Eis'],ol:'PU',f(u,v,x,y){
+   if(Math.hypot(u,v+.86)<.11)return 'R';
+   if(Math.hypot(u,v+.47)<.36)return 'P';
+   if(Math.hypot(u,v+.02)<.46||(v>0&&v<.16+.05*Math.sin(u*16)&&Math.abs(u)<.52))return hash(x,y)%9==0?'K':'MINT';
+   if(v>.1&&v<.95&&Math.abs(u)<.44*(.95-v)/.85)return ((x+y)%4==0||(x-y+400)%4==0)?'BR':'TAN';
+   return null}},
+ {n:['Pizza','Pizza','Pizza'],ol:'BR',f(u,v,x,y){
+   if(v<-.82||v>.88||Math.abs(u)>.82*(.88-v)/1.7)return null;
+   if(v<-.64)return 'TAN';
+   for(const [px,py] of PEP)if(Math.hypot(u-px,v-py)<.14)return 'R';
+   const h=hash(x,y)%23;if(h==0)return 'G';if(h==1)return 'K';
+   return 'Y'}},
+ {n:['Brioșă','Cupcake','Cupcake'],ol:'K',f(u,v,x,y){
    if(Math.hypot(u-.04,v+.6)<.15)return 'R';
    if(v>-.93&&v<-.7&&Math.abs(u-(.1+(-.72-v)*.8))<.045)return 'G';
    if(ell(u,v,0,-.36,.34,.17))return hash(x,y)%9==0?'Y':'P';
@@ -168,25 +279,121 @@ const D=[
    if(ell(u,v,0,.08,.64,.2))return hash(x,y)%9==0?'Y':'P';
    if(v>.2&&v<.88&&Math.abs(u)<.5-(v-.2)*.18)return x%3==0?'LB':'B';
    return null}},
- {name:'Înghețată',ol:'PU',f(u,v,x,y){
-   if(Math.hypot(u,v+.86)<.11)return 'R';
-   if(Math.hypot(u,v+.47)<.36)return 'P';
-   if(Math.hypot(u,v+.02)<.46||(v>0&&v<.16+.05*Math.sin(u*16)&&Math.abs(u)<.52))return hash(x,y)%9==0?'K':'MINT';
-   if(v>.1&&v<.95&&Math.abs(u)<.44*(.95-v)/.85)return ((x+y)%4==0||(x-y+400)%4==0)?'BR':'TAN';
+ {n:['Cafea','Coffee','Kaffee'],ol:'K',f(u,v){
+   for(const cx of [-.24,.24])if(v>-.88&&v<-.3&&Math.abs(u-cx-.06*Math.sin(v*11+cx*9))<.045)return 'GR';
+   if(ell(u,v,0,-.12,.48,.11))return ell(u,v,0,-.12,.3,.06)?'TAN':'BR';
+   const hw=.52-(v+.12)*.18;
+   if(v>-.12&&v<.5&&Math.abs(u)<hw-(v>.38?(v-.38)*1.2:0)){if(v>.12&&v<.22)return 'LB';if(u>hw-.14)return 'GR';return 'W'}
+   if(u>.4){const d=Math.hypot(u-.5,v-.15);if(d<.24&&d>.12)return 'W'}
+   if(ell(u,v,0,.58,.88,.15))return ell(u,v,0,.56,.62,.08)?'W':'LB';
    return null}},
- {name:'Pizza',ol:'BR',f(u,v,x,y){
-   if(v<-.82||v>.88||Math.abs(u)>.82*(.88-v)/1.7)return null;
-   if(v<-.64)return 'TAN';
-   for(const [px,py] of PEP)if(Math.hypot(u-px,v-py)<.14)return 'R';
-   const h=hash(x,y)%23;if(h==0)return 'G';if(h==1)return 'K';
-   return 'Y'}},
- {name:'Ciupercă',ol:'K',f(u,v){
-   if(v<.06&&ell(u,v,0,.06,.86,.78)){
-     for(const [sx,sy,sr] of SPOTS)if(Math.hypot(u-sx,v-sy)<sr)return 'W';
-     return 'R'}
-   if(v>=.06&&v<.17&&Math.abs(u)<.66)return 'TAN';
-   if(v>=.17&&v<.8&&Math.abs(u)<.24+(v-.17)*.12)return 'W';
-   if(v>=.8&&v<.92&&Math.abs(u)<.72)return 'G';
+ {n:['Ou ochi','Fried egg','Spiegelei'],ol:'DB',f(u,v){
+   if(seg(u,v,.48,.42,.95,.88)<.08)return 'BR';
+   const r=Math.hypot(u+.1,v+.05);
+   if(r<.72){
+     if(cir(u,v,-.08,-.06,.18)){if(ell(u,v,-.14,-.12,.04,.03))return 'W';return cir(u,v,-.11,-.09,.18)?'Y':'O'}
+     const a=Math.atan2(v+.03,u+.12),re=.42+.07*Math.sin(3*a)+.04*Math.sin(5*a+1);
+     if(Math.hypot(u+.12,v+.03)<re)return 'W';
+     return r>.64?'GR':'K'}
+   return null}},
+ {n:['Banane','Bananas','Bananen'],ol:'K',f(u,v){
+   for(const [cx,cy,R,a1,a2] of BAN){
+     const dx=u-cx,dy=v-cy,r=Math.hypot(dx,dy),a=Math.atan2(dy,dx);
+     if(a<a1||a>a2)continue;const s=(a-a1)/(a2-a1),ht=.13*Math.sin(Math.PI*s)**.6+.025;
+     if(Math.abs(r-R)<ht){if(s<.05||s>.95)return 'BR';if(s<.15)return 'LG';return r-R>ht*.35?'DY':'Y'}}
+   return null}},
+ {n:['Struguri','Grapes','Trauben'],ol:'K',f(u,v){
+   if(seg(u,v,0,-.5,.1,-.88)<.05)return 'BR';
+   if(leaf(u,v,.02,-.62,-.62,-.78,.2))return seg(u,v,.02,-.62,-.62,-.78)<.03?'DG':'G';
+   for(const [cx,cy] of GRAPES)if(cir(u,v,cx,cy,.17)){
+     if(cir(u,v,cx-.06,cy-.06,.045))return 'LP';
+     return cir(u,v,cx-.04,cy-.04,.17)?'PU':'DP'}
+   return null}},
+ {n:['Ananas','Pineapple','Ananas'],ol:'K',f(u,v,x,y){
+   const LV=[[0,-.98,.1],[-.36,-.86,.09],[.36,-.86,.09],[-.6,-.6,.08],[.6,-.6,.08]];
+   for(let i=0;i<LV.length;i++)if(leaf(u,v,0,-.22,LV[i][0],LV[i][1],LV[i][2]))return i%2?'DG':'G';
+   if(ell(u,v,0,.32,.45,.56)){const a=(x+y)%4,b=(x-y+400)%4;if(a==0||b==0)return 'O';if(a==2&&b==2)return 'BR';return 'Y'}
+   return null}},
+ {n:['Hot dog','Hot dog','Hotdog'],ol:'BR',f(u,v){
+   if(Math.abs(u)<.68&&Math.abs(v-(-.03+.06*Math.sin(u*14)))<.035)return 'Y';
+   if(seg(u,v,-.82,0,.82,0)<.16)return v<-.07?'R':'DR';
+   if(v>0&&seg(u,v,-.68,.12,.68,.12)<.3)return v>.3?'DT':'TAN';
+   if(v<0&&seg(u,v,-.68,-.06,.68,-.06)<.22)return 'TAN';
+   return null}},
+ {n:['Burger','Burger','Burger'],ol:'K',f(u,v,x,y){
+   if(v<-.2&&ell(u,v,0,-.2,.82,.55)){if(ell(u,v,-.3,-.5,.12,.06))return 'TAN';return hash(x,y)%11==0?'W':'DT'}
+   if(Math.abs(u)<.88&&v>=-.2&&v<-.11+.05*Math.sin(u*12))return 'G';
+   if(Math.abs(u)<.82&&v>=-.2&&v<.02+(Math.sin(u*6)>.75?.12:0))return 'Y';
+   if(Math.abs(u)<.8&&v>=.02&&v<.12)return 'R';
+   if(v>=.12&&v<.36&&seg(u,v,-.72,.24,.72,.24)<.12)return hash(x,y)%9==0?'DR':'BR';
+   if(v>=.36&&v<.6&&seg(u,v,-.68,.4,.68,.4)<.2)return 'DT';
+   return null}},
+ {n:['Felie de tort','Cake slice','Tortenstück'],ol:'BR',f(u,v){
+   if(cir(u,v,.38,-.3,.12))return 'R';
+   if(leaf(u,v,.38,-.4,.25,-.52,.06)||leaf(u,v,.38,-.4,.52,-.5,.06))return 'G';
+   const front=u>-.75&&u<.55&&v>=-.1&&v<.65,side=inPoly(u,v,[[.55,-.1],[.85,-.42],[.85,.33],[.55,.65]]);
+   if(front||side){
+     if(front&&v<-.02+(Math.sin(u*9)>.4?.07:0))return 'P';
+     const vv=side?v+(u-.55)*(.32/.3):v;
+     for(const [lim,c] of [[-.02,'P'],[.15,'TAN'],[.22,'W'],[.29,'R'],[.46,'TAN'],[.52,'W'],[.65,'TAN']])if(vv<lim)return side&&c==='TAN'?'DT':c;
+     return side?'DT':'TAN'}
+   if(inPoly(u,v,[[-.75,-.1],[.55,-.1],[.85,-.42]]))return 'P';
+   return null}},
+ {n:['Acadea','Lollipop','Lutscher'],ol:'K',f(u,v){
+   if(ell(u,v,-.15,.45,.14,.08)||ell(u,v,.15,.45,.14,.08))return 'MINT';
+   const r=Math.hypot(u,v+.28);
+   if(r<.6){if(r<.05)return 'W';const ph=Math.atan2(v+.28,u)/(2*Math.PI)+r*2.4;return ['R','Y','B','P'][((Math.floor(ph*4)%4)+4)%4]}
+   if(Math.abs(u)<.06&&v>.3&&v<.95)return 'W';
+   return null}},
+ {n:['Milkshake','Milkshake','Milchshake'],ol:'K',f(u,v,x,y){
+   if(cir(u,v,.05,-.8,.11))return 'R';
+   if(seg(u,v,.15,-.35,.52,-.98)<.055){const t=((u-.15)*.37+(v+.35)*-.63)/(.37*.37+.63*.63);return Math.floor(t*8)%2?'R':'W'}
+   if(cir(u,v,-.25,-.36,.2)||cir(u,v,.05,-.43,.22)||cir(u,v,.3,-.33,.18)||cir(u,v,-.02,-.6,.17)){
+     if(Math.abs(v-(-.38+.05*Math.sin(u*15)))<.03)return 'BR';
+     const h=hash(x,y)%11;if(h==0)return 'Y';if(h==1)return 'B';return 'W'}
+   const hw=.44-(v+.25)*.12;
+   if(v>-.25&&v<.7&&Math.abs(u)<hw)return Math.abs(u)>hw-.07?'LB':((x+y)%5==0?'LP':'P');
+   if(v>=.7&&v<.8&&Math.abs(u)<.3)return 'LB';
+   return null}},
+ {n:['Sushi','Sushi','Sushi'],ol:'DB',f(u,v,x,y){
+   if(seg(u,v,-.95,-.62,.55,-.92)<.04||seg(u,v,-.95,-.5,.6,-.76)<.04)return 'TAN';
+   for(const cx of [-.5,-.02]){const r=Math.hypot(u-cx,v-.08);if(r<.25){
+     if(r>=.17)return 'K';
+     if(cir(u,v,cx-.04,.06,.07))return 'O';if(cir(u,v,cx+.07,.14,.045))return 'G';if(cir(u,v,cx+.05,0,.045))return 'LG';return 'W'}}
+   if(Math.abs(u-.6)<.06&&ell(u,v,.6,.05,.3,.2))return 'K';
+   if(ell(u,v,.6,-.02,.3,.13))return (x+y)%3==0?'W':'O';
+   if(ell(u,v,.6,.14,.26,.15))return 'W';
+   if(ell(u,v,.72,-.45,.1,.07))return 'LG';
+   if(Math.abs(u)<.95&&v>.32&&v<.62)return y%3==0?'BR':'DT';
+   return null}},
+ {n:['Clătite','Pancakes','Pfannkuchen'],ol:'BR',f(u,v){
+   for(const [cx,cy,r] of BLU)if(cir(u,v,cx,cy,r))return 'B';
+   if(Math.abs(u)<.13&&Math.abs(v+.37)<.07)return 'LY';
+   for(const [dx,ev] of SYR)if(Math.abs(u-dx)<.05&&v>-.35&&v<ev)return 'O';
+   if(ell(u,v,0,-.32,.5,.09))return 'O';
+   for(let i=4;i>=0;i--){const cy=.42-i*.17;if(ell(u,v,0,cy,.72,.14))return v<cy?'TAN':'DT'}
+   if(ell(u,v,0,.66,.95,.18))return ell(u,v,0,.64,.7,.1)?'W':'LB';
+   return null}},
+ {n:['Coș cu fructe','Fruit basket','Obstkorb'],ol:'K',f(u,v,x,y){
+   const hr=Math.hypot(u,v-.05);
+   if(v<0&&hr<.9&&hr>.8)return 'BR';
+   if(v>=.02&&v<.12&&Math.abs(u)<.88)return 'TAN';
+   if(v>=.12&&v<.78&&Math.abs(u)<.82-(v-.12)*.3)return (Math.floor(x/2)+Math.floor(y/2))%2?'BR':'DT';
+   {const dy=v+1.3,r=Math.hypot(u,dy),a=Math.atan2(dy,u);if(a>1.15&&a<2&&Math.abs(r-1.27)<.09*Math.sin(Math.PI*(a-1.15)/.85)+.02)return 'Y'}
+   if(cir(u,v,-.42,-.18,.25))return ell(u,v,-.5,-.26,.05,.07)?'W':'R';
+   if(seg(u,v,-.42,-.42,-.38,-.56)<.04)return 'BR';
+   for(const [cx,cy] of GR2)if(cir(u,v,cx,cy,.1))return cir(u,v,cx-.03,cy-.03,.1)?'PU':'DP';
+   if(cir(u,v,.05,-.3,.27))return hash(x,y)%11==0?'Y':'O';
+   if(leaf(u,v,.05,-.56,.35,-.72,.08))return 'G';
+   if(cir(u,v,-.72,0,.16))return 'LG';
+   return null}},
+ {n:['Tort aniversar','Birthday cake','Geburtstagstorte'],ol:'K',f(u,v,x,y){
+   for(const cx of [-.36,-.18,0,.18,.36]){
+     if(ell(u,v,cx,-.64,.05,.09))return ell(u,v,cx,-.62,.025,.05)?'Y':'O';
+     if(Math.abs(u-cx)<.04&&v>-.55&&v<-.25)return y%2?'R':'W'}
+   if(Math.abs(u)<.5&&v>=-.25&&v<.25){if(v<-.25+.05*(1+Math.sin(u*14)))return 'W';if(x%4==1&&y%4==1)return 'B';return 'LP'}
+   if(Math.abs(u)<.76&&v>=.25&&v<.72){if(v<.25+.06*(1+Math.sin(u*10)))return 'W';if(v>.64)return 'MINT';if(x%4==3&&y%4==3)return 'Y';return 'P'}
+   if(ell(u,v,0,.78,.95,.12))return 'LB';
    return null}}
 ];
 
@@ -194,9 +401,13 @@ const D=[
 // furnicile urcă de jos: într-o coloană se poate mânca doar cel mai de jos pixel rămas
 function bottoms(g,N){const b=new Int32Array(N).fill(-1);for(let x=0;x<N;x++)for(let i=N*N-N+x;i>=0;i-=N)if(g[i]){b[x]=i;break}return b}
 function up(g,N,i){i-=N;while(i>=0&&!g[i])i-=N;return i}
+// ordinea fixă în care mănâncă furnicile: întâi cel mai de jos pixel, apoi dinspre mijloc
+const prio=(i,N)=>Math.floor(i/N)*1000-Math.abs(2*(i%N)-(N-1));
+function bestOf(list,N){let b=-1,bk=-1e9;for(const i of list){const k=prio(i,N);if(k>bk){bk=k;b=i}}return b}
 
 function buildLevel(L){
-  const d=D[L%D.length],round=Math.floor(L/D.length),N=28+Math.min(round,3)*2,rnd=rng(L*7919+13);
+  const k=L%D.length,d=D[k],round=Math.floor(L/D.length),rnd=rng(L*7919+13);
+  const N=Math.min(42,24+Math.round(k*14/(D.length-1))+round*2);
   const grid=new Array(N*N).fill(null);
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){const u=((x+.5)/N*2-1)*1.1,v=((y+.5)/N*2-1)*1.1;grid[y*N+x]=d.f(u,v,x,y)}
   // contur închis: furnicile ajung la interior abia după ce îl mănâncă
@@ -204,9 +415,9 @@ function buildLevel(L){
   for(let i=0;i<N*N;i++){if(base[i])continue;const x=i%N;
     if((x>0&&base[i-1])||(x<N-1&&base[i+1])||(i>=N&&base[i-N])||(i<N*N-N&&base[i+N]))grid[i]=d.ol}
   // simulăm o ordine de rezolvare garantată: straturi întregi de culoare, de la margine spre interior
-  const s=grid.slice(),seq=[],minJ=Math.max(5,8-round),maxJ=Math.max(14,22-round*3);
+  const s=grid.slice(),seq=[];
   let left=0;for(const c of s)if(c)left++;
-  const total=left;
+  const total=left,avg=total/(14+k+round*4),minJ=Math.max(3,Math.round(avg*.6)),maxJ=Math.max(minJ+2,Math.round(avg*1.4));
   while(left>0){
     const b=bottoms(s,N),cnt={};for(const i of b)if(i>=0)cnt[s[i]]=(cnt[s[i]]||0)+1;
     const keys=Object.keys(cnt);let sum=0;for(const k of keys)sum+=cnt[k];
@@ -217,13 +428,14 @@ function buildLevel(L){
     while(m>0){let k=Math.min(m,minJ+Math.floor(rnd()*(maxJ-minJ+1)));if(m-k>0&&m-k<minJ/2)k=m;seq.push({c,n:k});m-=k}
   }
   // amestecăm ordinea (mai tare la niveluri mari) și păstrăm doar aranjamente rezolvabile cu 4 locuri
-  const w=Math.min(24,4+L*3);let cols=null;
-  for(let tries=0;tries<80&&!cols;tries++){
+  let w=Math.min(24,3+k*1.2+round*6),cols=null;
+  for(let tries=0;tries<120&&!cols;tries++){
+    if(tries&&tries%12==0)w*=.75;
     const order=seq.map((j,i)=>({j,k:i+rnd()*w})).sort((a,b)=>a.k-b.k).map(o=>o.j);
     const cc=deal(order,rnd);if(solvable(grid,N,cc,4))cols=cc;
   }
-  if(!cols)cols=deal(seq,rnd);
-  return {L,N,di:L%D.length,grid,total,left:total,cols:cols.map(c=>c.map(j=>mkJar(j.c,j.n,j.n))),slots:Array(5).fill(null),extra:false};
+  if(!cols){globalThis.__fallback=(globalThis.__fallback||0)+1;for(let i=0;i<30&&!cols;i++){const cc=deal(seq,rnd);if(solvable(grid,N,cc,5))cols=cc}if(!cols)cols=deal(seq,rnd)}
+  return {L,N,di:L%D.length,grid,total,left:total,cols:cols.map(c=>c.map(j=>mkJar(j.c,j.n,j.n))),slots:Array(5).fill(null),extra:false,time:0,started:false};
 }
 function deal(order,rnd){const cols=[[],[],[],[]];
   for(const j of order){const mn=Math.min(...cols.map(c=>c.length));const opts=[0,1,2,3].filter(i=>cols[i].length<=mn+1);
@@ -232,7 +444,7 @@ function deal(order,rnd){const cols=[[],[],[],[]];
 function solvable(grid,N,cols,nSlots){
   const g=grid.slice(),cs=cols.map(c=>c.map(j=>({c:j.c,left:j.n})));let slots=[],left=0;for(const c of g)if(c)left++;
   const b=bottoms(g,N);
-  const find=c=>{for(let x=0;x<N;x++){const i=b[x];if(i>=0&&g[i]===c)return x}return -1};
+  const find=c=>{let bx=-1,bk=-1e9;for(let x=0;x<N;x++){const i=b[x];if(i>=0&&g[i]===c){const k=prio(i,N);if(k>bk){bk=k;bx=x}}}return bx};
   while(left>0){
     let prog=false;
     for(const j of slots)while(j.left>0){const x=find(j.c);if(x<0)break;const i=b[x];g[i]=null;b[x]=up(g,N,i);j.left--;left--;prog=true}
@@ -250,17 +462,22 @@ function solvable(grid,N,cols,nSlots){
 function mkJar(c,n,left){return {c,n,left,fly:0,yo:0,mt:1,sp:0,shake:0,done:null,fx:0,fy:0}}
 
 /* ---------- stare ---------- */
+let shownSec=-1,best={};try{best=JSON.parse(store.get('furnici.best')||'{}')||{}}catch(e){best={}}
+const totalScore=()=>Object.values(best).reduce((a,b)=>a+(b|0),0);
+const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+const parTime=()=>Math.round(20+S.total*.15);
+function showScore(){$('sc').textContent=totalScore()+' '+TX[lang].p}
 let S,res,ants=[],fx=[],over=false,fast=false,sound=store.get('furnici.sound')!=='0',endT=0,stuckT=0,G={},pebbles=[],shownPct=-1;
 
-function setLevel(s){S=s;res=new Uint8Array(S.N*S.N);ants=[];fx=[];over=false;endT=0;stuckT=0;
+function setLevel(s){S=s;shownSec=-1;$('tm').textContent=fmt(S.time||0);$('tm').classList.remove('late');res=new Uint8Array(S.N*S.N);ants=[];fx=[];over=false;endT=0;stuckT=0;
   applyLang();shownPct=-1;layout()}
 
-function snap(){return {v:1,L:S.L,grid:S.grid,extra:S.extra,cols:S.cols.map(c=>c.map(j=>[j.c,j.n,j.left])),slots:S.slots.map(j=>j&&[j.c,j.n,j.left]),fast}}
+function snap(){return {v:1,L:S.L,grid:S.grid,extra:S.extra,time:S.time,started:S.started,cols:S.cols.map(c=>c.map(j=>[j.c,j.n,j.left])),slots:S.slots.map(j=>j&&[j.c,j.n,j.left]),fast}}
 function restore(d){
   const s=buildLevel(d.L|0);
   try{
     if(!Array.isArray(d.grid)||d.grid.length!==s.grid.length)return s;
-    s.grid=d.grid;s.left=d.grid.filter(Boolean).length;s.extra=!!d.extra;
+    s.grid=d.grid;s.left=d.grid.filter(Boolean).length;s.extra=!!d.extra;s.time=+d.time||0;s.started=!!d.started;
     s.cols=d.cols.map(c=>c.map(a=>mkJar(a[0],a[1],a[2])));
     s.slots=d.slots.map(a=>a&&a[2]>0?mkJar(a[0],a[1],a[2]):null);
   }catch(e){return buildLevel(d.L|0)}
@@ -314,6 +531,7 @@ function tapCol(c){
   if(over)return;const col=S.cols[c];if(!col||!col.length)return;
   const i=S.slots.indexOf(null);
   if(i<0){col[0].shake=.4;buzz(40);tone(140,.12,.06,'square');return}
+  S.started=true;
   const j=col.shift(),p=colPos(c,0);
   j.fx=p.x;j.fy=p.y+j.yo;j.yo=0;j.mt=0;j.sp=.2;S.slots[i]=j;
   for(const k of col)k.yo+=G.gy;
@@ -332,7 +550,7 @@ function update(rdt){
     j.sp-=dt;
     if(j.sp<=0&&j.left-j.fly>0&&j.fly<MAXF){
       const tg=targets(j.c);
-      if(tg.length){const t=tg[Math.floor(Math.random()*tg.length)];res[t]=1;j.fly++;j.sp=.065;
+      if(tg.length){const t=bestOf(tg,S.N);res[t]=1;j.fly++;j.sp=.065;
         const p=slotPos(i);
         ants.push({x:p.x+(Math.random()-.5)*G.st*.3,y:p.y-G.st*.35,ang:-Math.PI/2,walk:Math.random()*9,ph:Math.random()*6,
           c:j.c,jar:j,cell:t,path:[['nest',(Math.random()-.5)*G.t*.4],['cell',t]],k:0,eat:0,carry:null,back:false});
@@ -350,6 +568,7 @@ function update(rdt){
   for(const f of fx)f.t+=rdt*3;fx=fx.filter(f=>f.t<1);
 
   if(over)return;
+  if(S.started&&S.left>0&&!$('help').classList.contains('on')){S.time+=rdt;const sec=Math.floor(S.time);if(sec!==shownSec){shownSec=sec;$('tm').textContent=fmt(S.time);$('tm').classList.toggle('late',S.time>parTime())}}
   if(S.left===0){endT+=rdt;if(endT>.8&&!ants.length||endT>3)win();return}
   const full=S.slots.every(Boolean);
   if(full&&S.slots.every(j=>j.done===null&&j.left>0&&j.fly===0&&j.mt>=1&&!targets(j.c,true).length)){stuckT+=rdt;if(stuckT>.7)lose()}
@@ -363,6 +582,10 @@ function eat(a){
   const now=performance.now();if(now-lastPop>45){lastPop=now;tone(700+Math.random()*300,.04,.025,'triangle')}
 }
 function win(){over=true;const nx=S.L+1;store.set('furnici.level',String(nx));
+  const t=TX[lang],par=parTime();let pts=Math.round(S.total*2+Math.max(0,par-S.time)*20);if(S.extra)pts=Math.round(pts*.7);
+  const old=best[S.L]|0,isRec=pts>old;if(isRec){best[S.L]=pts;store.set('furnici.best',JSON.stringify(best))}
+  $('wTm').textContent=fmt(S.time);$('wPt').textContent=pts;
+  $('rec').textContent=isRec?t.rec:t.best+old;$('wTot').textContent=t.total+totalScore();showScore();
   applyLang();$('win').classList.add('on');
   [523,659,784,1046].forEach((f,i)=>tone(f,.14,.06,'sine',i*.1));buzz([20,40,20])}
 function lose(){over=true;$('extra').style.display=S.extra?'none':'block';$('lose').classList.add('on');tone(220,.25,.07,'sawtooth');tone(160,.3,.06,'sawtooth',.15);buzz(120)}
@@ -441,6 +664,7 @@ function draw(){
     let sc=st/t*(1-k)+k*(st/t);if(j.done!==null)sc*=j.done<.3?1+j.done:Math.max(0,1.3-(j.done-.3)*1.9);
     drawJar(x,y,t,j.c,Math.max(0,j.left),1,sc*(j.mt<1?1:1))}
   for(const a of ants)drawAnt(a);
+  ctx.globalAlpha=.45;ctx.fillStyle=dark?'#f6e6c8':'#3b2414';ctx.font='500 11px Fredoka, sans-serif';ctx.textAlign='right';ctx.textBaseline='bottom';ctx.fillText('v'+VERSION,W-6,H-4);ctx.globalAlpha=1;
   const pct=Math.round((1-S.left/S.total)*100);
   if(pct!==shownPct){shownPct=pct;$('fill').style.width=pct+'%'}
 }
@@ -457,6 +681,7 @@ cv.addEventListener('pointerdown',e=>{
 addEventListener('keydown',e=>{const n='1234'.indexOf(e.key);if(n>=0)tapCol(n)});
 addEventListener('resize',()=>S&&layout());
 $('lng').onclick=()=>{lang=LANGS[(LANGS.indexOf(lang)+1)%LANGS.length];store.set('furnici.lang',lang);applyLang()};
+$('info').onclick=()=>{if(!over)$('help').classList.add('on')};
 $('spd').onclick=()=>{fast=!fast;$('spd').setAttribute('aria-pressed',String(fast))};
 $('snd').onclick=()=>{sound=!sound;store.set('furnici.sound',sound?'1':'0');if(sound)initAudio();setSoundIcon()};
 $('rst').onclick=()=>{$('win').classList.remove('on');$('lose').classList.remove('on');setLevel(buildLevel(S.L))};
